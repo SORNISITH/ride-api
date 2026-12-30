@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ride-api example</title>
+<style>
+body{margin:0;padding:1rem;font:16px/1.5 var(--nz-font,system-ui,sans-serif);background:var(--nz-bg,#f2f2f2);color:var(--nz-text,#222)}
+main{max-width:48rem;margin:auto;display:grid;gap:1rem}
+.bar{display:flex;justify-content:flex-end}
+.card{background:var(--nz-panel,#fff);border:var(--nz-border,1px solid #ccc);border-radius:var(--nz-round,0);padding:1rem;box-shadow:var(--nz-shadow,none)}
+button,select{font:inherit;padding:.4rem .6rem;border:1px solid var(--nz-line,#ccc);background:var(--nz-panel,#fff);color:var(--nz-text,#222);border-radius:var(--nz-round,0)}
+button{background:var(--nz-primary,#1f5fa8);color:var(--nz-on-primary,#fff);border-color:var(--nz-primary,#1f5fa8);cursor:pointer}
+pre{white-space:pre-wrap}
+</style>
+</head>
+<body>
+<main>
+<div class="bar">
+  <label>Theme <select onchange="location='/?theme='+this.value"><option value="">Default</option>{{range .Themes}}<option value="{{.Name}}" {{if eq .Name $.Theme.Name}}selected{{end}}>{{.Name}}</option>{{end}}</select></label>
+</div>
+<h1>ride-api</h1>
+<p>Ride dispatch, route planning and driver tracking using an in-memory SQLite database.</p>
+<div class="card">
+  <p>
+    <button onclick="plan()">Plan trip</button>
+    <button onclick="book()">Book TukTuk</button>
+    <button onclick="get('/api/rides/now')">Current state</button>
+    <button onclick="get('/api/rides/admin/drivers')">Drivers</button>
+  </p>
+  <pre id="out"></pre>
+</div>
+</main>
+<script>
+const out = document.getElementById('out')
+async function get(url) {
+  const res = await fetch(url)
+  out.textContent = res.status + '\n' + JSON.stringify(await res.json(), null, 2)
+}
+async function plan() {
+  const res = await fetch('/api/rides/plan', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({from:{lat:11.556,lng:104.928}, to:{lat:11.576,lng:104.918}})})
+  out.textContent = res.status + '\n' + JSON.stringify(await res.json(), null, 2)
+}
+async function book() {
+  const res = await fetch('/api/rides', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({rider_name:'Dara', rider_phone:'012 345 678', vehicle:'tuktuk', from_lat:11.556, from_lng:104.928, from_text:'Wat Phnom', to_lat:11.576, to_lng:104.918, to_text:'Central Market'})})
+  out.textContent = res.status + '\n' + JSON.stringify(await res.json(), null, 2)
+}
+plan()
+</script>
+</body>
+</html>
