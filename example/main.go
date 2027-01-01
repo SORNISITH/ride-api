@@ -73,6 +73,8 @@ func main() {
 	ctx := context.Background()
 	_, err = rides.SaveDriver(ctx, rideapi.Driver{ID: "driver1", Name: "Sophea", Phone: "012 345 678", Vehicle: "tuktuk", Plate: "PP-1234", Approved: true})
 	check(err)
+	_, err = rides.Approve(ctx, "driver1", true)
+	check(err)
 	_, err = rides.SetOnline(ctx, "driver1", true)
 	check(err)
 	check(rides.Position(ctx, "driver1", rideapi.Point{Lat: 11.5564, Lng: 104.9282}))
